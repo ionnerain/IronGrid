@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.*
@@ -30,6 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.mobiledev_maat.ui.theme.Accent
+import com.example.mobiledev_maat.ui.theme.DarkGreen
 import com.example.mobiledev_maat.viewmodel.DayLogViewModel
 import java.time.LocalDate
 import java.time.YearMonth
@@ -40,6 +42,7 @@ fun GridScreen(
     viewModel: DayLogViewModel,
     onDayClick: (LocalDate) -> Unit,
     onRecoveryClick: () -> Unit,
+    onHistoryClick: () -> Unit,
     onLogout: () -> Unit
 ) {
     val logs by viewModel.logs.collectAsState()
@@ -74,7 +77,7 @@ fun GridScreen(
             Column(
                 Modifier.fillMaxWidth()
                     .clip(RoundedCornerShape(24.dp))
-                    .background(Brush.horizontalGradient(listOf(Accent, Color(0xFFA8E000))))
+                    .background(Brush.horizontalGradient(listOf(Accent, DarkGreen)))
                     .clickable { onRecoveryClick() }
                     .padding(20.dp)
             ) {
@@ -101,6 +104,28 @@ fun GridScreen(
                 Column(Modifier.weight(1f)) {
                     Text("Recovery Dashboard", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     Text("See which muscles are ready", color = Color.LightGray, fontSize = 13.sp)
+                }
+                Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = Color.White)
+            }
+
+            Spacer(Modifier.height(12.dp))
+
+            Row(
+                Modifier.fillMaxWidth()
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(Color(0xFF1E1E1E))
+                    .border(1.dp, Color.DarkGray.copy(alpha = 0.5f), RoundedCornerShape(20.dp))
+                    .clickable { onHistoryClick() }
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(Modifier.size(48.dp).clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.1f)), contentAlignment = Alignment.Center) {
+                    Icon(Icons.AutoMirrored.Filled.List, contentDescription = null, tint = Color.White)
+                }
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Workout History", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text("See all your past sessions", color = Color.LightGray, fontSize = 13.sp)
                 }
                 Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = Color.White)
             }

@@ -65,12 +65,21 @@ fun AppRouting() {
                 viewModel = dayLogViewModel,
                 onDayClick = { date -> navController.navigate("log/$date") },
                 onRecoveryClick = { navController.navigate("recovery") },
+                onHistoryClick = { navController.navigate("history") },
                 onLogout = {
                     authViewModel.logout()
                     navController.navigate("login") {
                         popUpTo("grid") { inclusive = true }
                     }
                 }
+            )
+        }
+
+        composable(route = "history") {
+            HistoryScreen(
+                viewModel = dayLogViewModel,
+                onBack = { navController.popBackStack() },
+                onWorkoutClick = { date -> navController.navigate("log/$date") }
             )
         }
 

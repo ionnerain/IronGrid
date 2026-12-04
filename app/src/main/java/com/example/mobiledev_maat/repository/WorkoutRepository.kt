@@ -57,7 +57,9 @@ class WorkoutRepository {
         try {
             val dayDate = dayLog.date
 
-            val dayLogData = hashMapOf("workoutType" to dayLog.workoutType)
+            val dayLogData = hashMapOf(
+                "workoutType" to dayLog.workoutType,
+                "createdAt" to dayLog.createdAt)
             db.collection("day_logs").document(dayDate).set(dayLogData).await()
 
             val sessionData = hashMapOf(

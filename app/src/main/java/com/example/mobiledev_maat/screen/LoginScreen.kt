@@ -106,18 +106,15 @@ fun LoginScreen(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Box(
-                modifier = Modifier
-                    .size(80.dp)
-                    .background(Accent, shape = RoundedCornerShape(24.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("IG", fontSize = 32.sp, fontWeight = FontWeight.Black, color = Color.Black)
-            }
+            // LOGO TEXT
+            Text(
+                text = "IronGrid",
+                fontSize = 48.sp,
+                fontWeight = FontWeight.Black,
+                color = Accent,
+                letterSpacing = 1.sp
+            )
 
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Text("Welcome Back", fontSize = 32.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
             Text(
                 "Log in to continue your progress",
                 fontSize = 14.sp,
@@ -192,7 +189,7 @@ fun LoginScreen(
                     } else {
                         viewModel.login(email, password) { success, message ->
                             if (success) {
-                                navController.navigate("grid") {
+                                navController.navigate("welcome") {
                                     popUpTo("login") { inclusive = true }
                                 }
                             } else {
