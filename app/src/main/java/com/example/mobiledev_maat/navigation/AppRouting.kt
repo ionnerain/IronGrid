@@ -1,76 +1,93 @@
 package com.example.mobiledev_maat.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.mobiledev_maat.models.DayLogFactory
-import com.example.mobiledev_maat.models.DayLogViewModel
-import com.example.mobiledev_maat.models.FirebaseRepository
-import com.example.mobiledev_maat.models.IronGridApplication
-import com.example.mobiledev_maat.screen.GridScreen
-import com.example.mobiledev_maat.screen.LogScreen
-import com.example.mobiledev_maat.screen.RecoveryScreen
-import com.example.mobiledev_maat.screen.WelcomeScreen
-
-object Routes {
-    const val WELCOME = "welcome"
-    const val GRID = "grid"
-    const val RECOVERY = "recovery"
-    const val LOG = "log"
-}
+import com.example.mobiledev_maat.models.IronGridFactory
+import com.example.mobiledev_maat.repository.AuthRepository
+import com.example.mobiledev_maat.repository.WorkoutRepository
+import com.example.mobiledev_maat.viewmodel.AuthViewModel
+import com.example.mobiledev_maat.viewmodel.DayLogViewModel
+import com.example.mobiledev_maat.screen.*
 
 @Composable
 fun AppRouting() {
     val navController = rememberNavController()
 
-    val context = LocalContext.current
-    val app = context.applicationContext as IronGridApplication
-    val factory = DayLogFactory(app.repository)
-    val sharedViewModel: DayLogViewModel = viewModel(factory = factory)
+    val dayLogRepository = WorkoutRepository()
+    val authRepo = AuthRepository()
+    val factory = IronGridFactory(dayLogRepository, authRepo)
+
+    val dayLogViewModel: DayLogViewModel = viewModel(factory = factory)
+    val authViewModel: AuthViewModel = viewModel(factory = factory)
 
     NavHost(
         navController = navController,
-        startDestination = Routes.WELCOME
+        startDestination = "splash"
     ) {
+        composable(route = "splash") {
+            SplashScreen(
+                navController = navController,
+                viewModel = authViewModel
+            )
+        }
 
-        composable(Routes.WELCOME) {
+        composable(route = "welcome") {
             WelcomeScreen(
                 onStart = {
-                    FirebaseRepository().addWorkout()
-                    navController.navigate(Routes.GRID) {
-                        popUpTo(Routes.WELCOME) { inclusive = true }
+                    navController.navigate("login") {
+                        popUpTo("welcome") { inclusive = true }
                     }
                 }
             )
         }
 
-        composable(Routes.GRID) {
-            GridScreen(
-                viewModel = sharedViewModel,
-                onDayClick = { date -> navController.navigate("${Routes.LOG}/$date") },
-                onRecoveryClick = { navController.navigate(Routes.RECOVERY) }
+        composable(route = "login") {
+            LoginScreen(
+                navController = navController,
+                viewModel = authViewModel
             )
         }
 
-        composable(Routes.RECOVERY) {
+        composable(route = "register") {
+            RegistrationScreen(
+                navController = navController,
+                viewModel = authViewModel
+            )
+        }
+
+        composable(route = "grid") {
+            GridScreen(
+                viewModel = dayLogViewModel,
+                onDayClick = { date -> navController.navigate("log/$date") },
+                onRecoveryClick = { navController.navigate("recovery") },
+                onLogout = {
+                    authViewModel.logout()
+                    navController.navigate("login") {
+                        popUpTo("grid") { inclusive = true }
+                    }
+                }
+            )
+        }
+
+        composable(route = "recovery") {
             RecoveryScreen(
-                viewModel = sharedViewModel,
+                viewModel = dayLogViewModel,
                 onBack = { navController.popBackStack() }
             )
         }
 
         composable(
-            route = "${Routes.LOG}/{date}",
+            route = "log/{date}",
             arguments = listOf(navArgument("date") { type = NavType.StringType })
-        ) { back ->
-            val date = back.arguments?.getString("date") ?: return@composable
+        ) { backStackEntry ->
+            val date = backStackEntry.arguments?.getString("date") ?: return@composable
             LogScreen(
-                viewModel = sharedViewModel,
+                viewModel = dayLogViewModel,
                 date = date,
                 onSave = { navController.popBackStack() },
                 onBack = { navController.popBackStack() }

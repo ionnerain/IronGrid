@@ -16,14 +16,13 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.mobiledev_maat.models.DayLogViewModel
+import com.example.mobiledev_maat.viewmodel.DayLogViewModel
 import com.example.mobiledev_maat.models.MUSCLE_REGIONS
 import com.example.mobiledev_maat.ui.theme.*
 
 @Composable
 fun RecoveryScreen(viewModel: DayLogViewModel, onBack: () -> Unit) {
     val logs by viewModel.logs.collectAsState()
-    val exercises = remember<List<String>>(logs) { viewModel.allExercises() }
 
     Box(Modifier.fillMaxSize().background(Background)) {
         Column(Modifier.fillMaxSize().padding(20.dp)) {
@@ -52,6 +51,7 @@ fun RecoveryScreen(viewModel: DayLogViewModel, onBack: () -> Unit) {
                     items(region.muscles) { muscle ->
                         val progress = viewModel.recoveryProgress(muscle)
                         val days = viewModel.daysSinceTrained(muscle)
+
                         val color = when {
                             progress < 0.5f -> lerp(Danger, Warn, progress * 2f)
                             else -> lerp(Warn, Accent, (progress - 0.5f) * 2f)
@@ -83,29 +83,6 @@ fun RecoveryScreen(viewModel: DayLogViewModel, onBack: () -> Unit) {
                                 },
                                 color = color, fontWeight = FontWeight.SemiBold, fontSize = 10.sp
                             )
-                        }
-                    }
-                }
-
-                if (exercises.isNotEmpty()) {
-                    item {
-                        Spacer(Modifier.height(16.dp))
-                        Text(
-                            "PERSONAL RECORDS", fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
-                            color = TextSecondary, letterSpacing = 1.5.sp
-                        )
-                    }
-                    items(exercises) { exercise ->
-                        val pr = viewModel.personalRecord(exercise) ?: 0.0
-                        Row(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Surface).padding(16.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(Modifier.weight(1f)) {
-                                Text(exercise, color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-                                Text("Personal best", color = TextSecondary, fontSize = 12.sp)
-                            }
-                            Text("${pr}kg", color = Accent, fontWeight = FontWeight.Black, fontSize = 20.sp)
                         }
                     }
                 }
